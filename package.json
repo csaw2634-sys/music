@@ -1,0 +1,16 @@
+{
+  "name": "yt-music-room",
+  "version": "1.0.0",
+  "description": "유튜브 음악 같이 듣기 방: 동기 재생, 실시간 채팅, 방장 순서 제어",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
