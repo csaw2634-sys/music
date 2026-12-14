@@ -10,6 +10,7 @@ const HOST_GRACE_MS = 30_000;      // 방장이 나간 뒤 넘겨주기까지 �
 const EMPTY_ROOM_TTL_MS = 10 * 60_000;
 const MAX_QUEUE = 200;
 const MAX_CHAT_HISTORY = 100;
+const VOTE_COOLDOWN_MS = 5 * 60_000; // 새 스킵 투표는 직전 투표 시작 후 5분 뒤부터
 
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
@@ -27,6 +28,7 @@ function getRoom(id) {
     r = {
       id, hostToken: null, hostSid: null, hostTimer: null, emptyTimer: null,
       queue: [], history: [], current: null, chat: [], users: new Map(),
+      vote: null, lastVoteStart: 0,
     };
     rooms.set(id, r);
   }
@@ -40,6 +42,7 @@ function position(r) {
   return c.paused ? c.offset : c.offset + (Date.now() - c.startedAt) / 1000;
 }
 function startItem(r, item, at = 0) {
+  r.vote = null; // 곡이 바뀌면 진행 중이던 투표는 무효
   r.current = item ? { item, offset: at, startedAt: Date.now(), paused: false } : null;
 }
 function advance(r) {
@@ -57,9 +60,33 @@ function publicState(r) {
       position: position(r),
     },
     hasPrev: r.history.length > 0,
+    vote: voteState(r),
     users: [...r.users.entries()].map(([sid, u]) => ({ sid, name: u.name })),
   };
 }
+// ---------- 스킵 투표 ----------
+const votesNeeded = (r) => Math.floor(r.users.size / 2) + 1; // 과반
+function checkVote(r) {
+  const v = r.vote;
+  if (!v || !r.current || v.itemId !== r.current.item.id) return false;
+  for (const sid of v.voters) if (!r.users.has(sid)) v.voters.delete(sid);
+  if (v.voters.size === 0) { r.vote = null; return false; }
+  if (v.voters.size < votesNeeded(r)) return false;
+  const title = r.current.item.title;
+  sys(r, `스킵 투표 통과 (${v.voters.size}/${r.users.size}명) · 「${title}」 넘김`);
+  advance(r);
+  return true;
+}
+function voteState(r) {
+  const v = r.vote && r.current && r.vote.itemId === r.current.item.id ? r.vote : null;
+  return {
+    active: !!v,
+    voters: v ? [...v.voters] : [],
+    need: votesNeeded(r),
+    cooldownUntil: v ? 0 : r.lastVoteStart + VOTE_COOLDOWN_MS,
+  };
+}
+
 const broadcast = (r) => io.to(r.id).emit('state', publicState(r));
 
 function sys(r, text) {
@@ -133,6 +160,7 @@ io.on('connection', (socket) => {
     }
     if (typeof ack === 'function') ack({ sid: socket.id, room: r.id, hostToken: myToken, chat: r.chat });
     sys(r, `${name} 님이 들어왔어요${isHost() ? ' (방장)' : ''}`);
+    checkVote(r);
     broadcast(r);
   });
 
@@ -183,6 +211,29 @@ io.on('connection', (socket) => {
     if (!r || !isHost() || !r.current || r.current.item.id !== itemId) return;
     sys(r, `「${r.current.item.title}」 재생할 수 없는 영상이라 넘겼어요`);
     advance(r);
+    broadcast(r);
+  });
+
+  // 누구나: 투표 시작 / 찬성 / 찬성 취소
+  socket.on('voteSkip', () => {
+    if (!r || !r.current) return;
+    const id = r.current.item.id;
+    if (r.vote && r.vote.itemId === id) {
+      const v = r.vote;
+      if (v.voters.has(socket.id)) {
+        v.voters.delete(socket.id);
+        if (v.voters.size === 0) r.vote = null;
+      } else {
+        v.voters.add(socket.id);
+      }
+    } else {
+      const wait = r.lastVoteStart + VOTE_COOLDOWN_MS - Date.now();
+      if (wait > 0) { const sec = Math.ceil(wait / 1000); return socket.emit('toast', `새 투표는 ${Math.floor(sec / 60)}분 ${sec % 60}초 뒤에 열 수 있어요`); }
+      r.vote = { itemId: id, voters: new Set([socket.id]) };
+      r.lastVoteStart = Date.now();
+      sys(r, `${me.name} 님이 스킵 투표를 열었어요 (과반 ${votesNeeded(r)}명 필요)`);
+    }
+    checkVote(r);
     broadcast(r);
   });
 
@@ -251,6 +302,7 @@ io.on('connection', (socket) => {
     if (!r) return;
     r.users.delete(socket.id);
     sys(r, `${me.name} 님이 나갔어요`);
+    checkVote(r); // 나간 사람 표는 빠지고, 인원이 줄어 과반이 되면 바로 넘김
     if (r.hostSid === socket.id) {
       r.hostSid = null;
       const room = r;

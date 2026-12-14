@@ -3,152 +3,199 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>같이 듣는 음악방</title>
+<title>음악 감상방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{color-scheme:dark;--bg:#120d14;--panel:#1c1520;--line:#2e2433;--ink:#f4eef6;--dim:#a596ab;--red:#ff3b4e;--gold:#ffc861;--me:#3a2a40}
+:root{color-scheme:light;--bg:#f9f7f3;--card:#fff;--line:#ebe4da;--ink:#1f1a17;--dim:#8c8178;--acc:#c8643c;--soft:#f3ebe1;--stage:#1c1917;--serif:"Noto Serif KR",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{background:var(--line);border:0;border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer}
-button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default;filter:none}
-button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-input{background:#0d090f;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:42px;font-size:16px}
-.red{background:var(--red);color:#fff;font-weight:600}
+button{background:var(--soft);border:0;border-radius:8px;padding:0 14px;min-height:38px;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:default;filter:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:42px;font-size:16px}
+.acc{background:var(--acc);color:#fff}
 .hidden{display:none!important}
+.wrap{width:min(1040px,100% - 32px);margin-inline:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h4{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}
+.card h4 small{margin-left:auto;color:var(--dim);font-size:12px;font-weight:500}
+.thin{scrollbar-width:thin;scrollbar-color:#d8cfc4 transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#join{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 30% 20%,#3b1424 0,var(--bg) 60%)}
-#join form{width:min(380px,100%);display:grid;gap:12px}
-#join h1{font-size:40px;line-height:1.05;margin:0 0 4px}
-#join p{color:var(--dim);margin:0 0 12px}
-#join label{display:grid;gap:4px;color:var(--dim);font-size:13px}
-#join .red{min-height:48px;font-size:17px}
+#topbar{display:flex;align-items:center;gap:10px;padding:18px 0}
+#topbar .logo{font-family:var(--serif);font-size:21px;flex:1;display:flex;align-items:center;gap:8px}
+#topbar .logo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#topbar button{background:none;min-height:36px;padding:0 6px}
 </style>
-<section id="join">
+<div class="wrap" id="topbar"><span class="logo">음악 감상방</span><button id="copyLink" class="hidden">초대 링크 복사</button></div>
+
+<style>
+#join{padding:48px 0 80px}
+#join form{width:min(400px,100%);display:grid;gap:14px}
+#join h1{font-family:var(--serif);font-size:44px;line-height:1.1;margin:0;font-weight:600}
+#join p{color:var(--dim);margin:0 0 8px}
+#join label{display:grid;gap:4px;color:var(--dim);font-size:13px}
+#join .acc{min-height:48px;font-size:16px}
+</style>
+<section id="join" class="wrap">
   <form id="joinForm">
     <h1>같이 듣는<br>음악방</h1>
-    <p>유튜브 링크를 올리면 방 안 모두가 같은 곡을 같은 순간에 들어요.</p>
+    <p>유튜브 링크를 신청하면 방 안 모두가 같은 곡을 같은 순간에 들어요.</p>
     <label>닉네임<input id="nameIn" maxlength="20" required autocomplete="nickname"></label>
     <label>방 이름<input id="roomIn" maxlength="30" placeholder="예: friday-night" required></label>
-    <button class="red" type="submit">입장하기</button>
+    <button class="acc" type="submit">입장하기</button>
   </form>
 </section>
 
 <style>
-#app{height:100%;display:grid;grid-template-rows:auto 1fr}
-header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h2{margin:0;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header h2 small{color:var(--dim);font-weight:400;margin-left:6px}
-#badge{background:var(--gold);color:#241a06;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
-@media(max-width:900px){#app{height:auto;display:block}main{display:block}#stage{overflow:visible}#chat{height:75vh;border-left:0;border-top:1px solid var(--line)}}
-#stage{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
-#stage>*{flex:none}
+#app{padding:28px 0 64px}
+#roomHead{display:flex;align-items:flex-end;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+#roomHead h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+#listenerCount::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fae5a}
+#badge{background:var(--acc);color:#fff}
+#grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+#left,#right{display:grid;gap:22px}
+@media(max-width:860px){#grid{grid-template-columns:1fr}}
 </style>
-<div id="app" class="hidden">
-<header>
-  <h2>🎧 <span id="roomName"></span><small id="listenerCount"></small></h2>
-  <span id="badge" class="hidden">방장</span>
-  <button id="copyLink">초대 링크 복사</button>
-</header>
-<main>
-<div id="stage">
+<div id="app" class="wrap hidden">
+<div id="roomHead"><h1 id="roomName"></h1><span class="pill hidden" id="badge">방장</span><span class="pill" id="listenerCount"></span></div>
+<div id="grid">
+<div id="left">
 
 <style>
-#screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#stage{background:var(--stage);color:#f4efe9;border-radius:14px;padding:12px 12px 18px}
+#screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
 #screen iframe,#player{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#empty,#tap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim)}
-#tap{background:#000a}
-#tap button{min-height:56px;font-size:18px;padding:0 24px}
-#now h3{margin:0;font-size:22px;line-height:1.25}
-#now p{margin:2px 0 0;color:var(--dim);font-size:14px}
-#bar{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
-#seek{flex:1;accent-color:var(--red);min-height:24px}
-#controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#controls .big{min-width:56px;font-size:18px}
-#vol{width:110px;accent-color:var(--gold);margin-left:auto}
-#guestNote{color:var(--dim);font-size:13px}
+#empty,#tap{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#a39a91}
+#tap{background:#000a}#tap button{min-height:54px;font-size:17px;padding:0 24px}
+#nowRow{display:flex;align-items:flex-end;gap:14px;padding:14px 6px 0;flex-wrap:wrap}
+#now{flex:1 1 260px}
+#now .lbl{font-size:11px;color:#a39a91;letter-spacing:.02em}
+#nowTitle{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.3;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowMeta{margin:0;color:var(--acc);font-size:13px}
+#voteBtn{background:#2c2724;color:#f4efe9;border:1px solid #3d3632}
+#voteBtn.on{background:var(--acc);border-color:var(--acc)}
+#voteBar{height:3px;background:#3d3632;border-radius:3px;overflow:hidden;margin:12px 6px 0}
+#voteBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#bar{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;color:#a39a91;font-size:12px;padding:12px 6px 0}
+#seek{flex:1;accent-color:var(--acc);min-height:22px}
+#controls{display:flex;gap:8px;align-items:center;padding:10px 6px 0;flex-wrap:wrap}
+#controls button{background:#2c2724;color:#f4efe9;min-width:46px}
+#controls #playBtn{background:var(--acc)}
+#guestNote{color:#a39a91;font-size:12px}
+#vol{width:110px;accent-color:#f4efe9;margin-left:auto}
 </style>
-<div id="screen">
-  <div id="player"></div>
-  <div id="empty">아직 재생 중인 곡이 없어요.<br>아래에 유튜브 링크를 붙여넣어 신청해 보세요.</div>
-  <div id="tap" class="hidden"><button class="red" id="tapBtn">▶ 눌러서 같이 듣기</button></div>
-</div>
-<div id="now"><h3 id="nowTitle">—</h3><p id="nowMeta"></p></div>
-<div id="bar"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" step="1" value="0" disabled aria-label="재생 위치"><span id="tDur">0:00</span></div>
-<div id="controls">
-  <button class="big hostOnly" id="prevBtn" title="이전 곡" aria-label="이전 곡">⏮</button>
-  <button class="big red hostOnly" id="playBtn" aria-label="재생/일시정지">⏯</button>
-  <button class="big hostOnly" id="skipBtn" title="다음 곡" aria-label="다음 곡">⏭</button>
-  <span id="guestNote" class="hidden">재생·순서는 방장이 조정해요</span>
-  <input id="vol" type="range" min="0" max="100" value="80" aria-label="내 볼륨">
-</div>
+<section id="stage">
+  <div id="screen">
+    <div id="player"></div>
+    <div id="empty">아직 재생 중인 곡이 없어요.<br>아래 곡 신청에 유튜브 링크를 붙여넣어 보세요.</div>
+    <div id="tap" class="hidden"><button class="acc" id="tapBtn">▶ 눌러서 같이 듣기</button></div>
+  </div>
+  <div id="nowRow">
+    <div id="now"><div class="lbl">지금 재생 중</div><h2 id="nowTitle">—</h2><p id="nowMeta"></p></div>
+    <button id="voteBtn" disabled>⏭ 다음 곡 투표</button>
+  </div>
+  <div id="voteBar" class="hidden" aria-hidden="true"><i></i></div>
+  <div id="bar"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" step="1" value="0" disabled aria-label="재생 위치"><span id="tDur">0:00</span></div>
+  <div id="controls">
+    <button class="hostOnly" id="prevBtn" title="이전 곡" aria-label="이전 곡">⏮</button>
+    <button class="hostOnly" id="playBtn" aria-label="재생/일시정지">⏯</button>
+    <button class="hostOnly" id="skipBtn" title="다음 곡" aria-label="다음 곡">⏭</button>
+    <span id="guestNote" class="hidden">재생·순서는 방장이 조정해요</span>
+    <input id="vol" type="range" min="0" max="100" value="80" aria-label="내 볼륨">
+  </div>
+</section>
 
 <style>
-#addForm{display:flex;gap:8px}
+#reqCard{background:var(--soft);border-color:transparent;padding:22px 26px}
+#addForm{display:flex;gap:8px;margin-top:14px}
 #addForm input{flex:1}
-#qHead{display:flex;align-items:center;gap:8px}
-#qHead h4{margin:0;flex:1;font-size:16px}
-#qHead button{min-height:34px;font-size:13px}
-#queue{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-#queue li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
-#queue li.drag{opacity:.4}#queue li.over{border-color:var(--gold)}
-#queue img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none;background:#000}
-#queue .n{color:var(--dim);width:20px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
-#queue .t{flex:1}
-#queue .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#queue .t span{color:var(--dim);font-size:12px}
-#queue .acts{display:flex;gap:4px;flex:none}
-#queue .acts button{min-height:34px;min-width:34px;padding:0;font-size:14px}
-#queue li[draggable=true]{cursor:grab}
-#qEmpty{color:var(--dim);font-size:14px}
-@media(max-width:520px){#queue img{display:none}}
+#addForm button{background:#e6dbce;color:#5b4f46}
 </style>
-<form id="addForm">
-  <input id="urlIn" placeholder="유튜브 링크 붙여넣기 (youtu.be/…, watch?v=…, shorts)" required>
-  <button class="red" type="submit">신청</button>
-</form>
-<div id="qHead"><h4>다음 곡 <span id="qCount"></span></h4>
-  <button class="hostOnly" id="shuffleBtn">섞기</button>
-  <button class="hostOnly" id="clearBtn">비우기</button>
-</div>
-<ol id="queue"></ol>
-<p id="qEmpty">대기 중인 곡이 없어요.</p>
+<section class="card" id="reqCard">
+  <h4>곡 신청</h4>
+  <form id="addForm">
+    <input id="urlIn" placeholder="유튜브 링크 붙여넣기" required>
+    <button type="submit">신청하기</button>
+  </form>
+</section>
 </div>
 
+<div id="right">
 <style>
-#chat{display:grid;grid-template-rows:auto 1fr auto;border-left:1px solid var(--line);background:var(--panel);min-height:0}
-#users{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
-#users span{background:var(--line);border-radius:99px;padding:2px 10px;font-size:13px}
-#users span.host{background:var(--gold);color:#241a06;font-weight:600}
-#users button{min-height:24px;padding:0 6px;font-size:11px;margin-left:4px;background:#0006}
-#msgs{overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-#msgs .m{line-height:1.4;overflow-wrap:anywhere}
+#qHead{margin-bottom:12px}
+#qHead button{min-height:28px;font-size:12px;padding:0 9px;font-weight:500}
+#qWrap{max-height:340px;overflow-y:auto;margin:0 -8px;padding:0 8px}
+#queue{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#queue li{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:8px;font-size:13px}
+#queue li:hover{background:#faf6f1}
+#queue li.cur{background:var(--soft);font-weight:600}
+#queue li.drag{opacity:.4}#queue li.over{box-shadow:inset 0 -2px var(--acc)}
+#queue .n{color:var(--dim);width:16px;text-align:center;flex:none;font-size:12px}
+#queue li.cur .n{color:var(--acc)}
+#queue .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#queue .by{color:var(--dim);font-size:12px;font-weight:400;flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#queue .acts{display:none;gap:2px;flex:none}
+#queue li:hover .acts,#queue li:focus-within .acts{display:flex}
+#queue li:hover .by,#queue li:focus-within .by{display:none}
+@media(hover:none){#queue .acts{display:flex}#queue .by{display:none}}
+#queue .acts button{min-height:26px;min-width:26px;padding:0;font-size:11px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+#queue li[draggable=true]{cursor:grab}
+#qEmpty{color:var(--dim);font-size:13px;margin:6px 8px}
+</style>
+<section class="card">
+  <h4 id="qHead">재생목록
+    <button class="hostOnly" id="shuffleBtn">섞기</button>
+    <button class="hostOnly" id="clearBtn">비우기</button>
+    <small id="qCount">대기 0곡</small></h4>
+  <div id="qWrap" class="thin"><ol id="queue"></ol><p id="qEmpty">대기 중인 곡이 없어요.</p></div>
+</section>
+
+<style>
+#users{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-height:96px;overflow-y:auto}
+#users span{background:var(--soft);border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600}
+#users span.host{background:var(--acc);color:#fff}
+#users button{min-height:20px;padding:0 6px;font-size:11px;margin-left:4px;background:#0000000f;border-radius:99px}
+</style>
+<section class="card">
+  <h4>접속자 <small id="userCount"></small></h4>
+  <div id="users" class="thin"></div>
+</section>
+
+<style>
+#chatCard{padding:18px 0 0;display:grid;grid-template-rows:auto 380px auto;overflow:hidden}
+#chatCard h4{padding:0 20px 10px;border-bottom:1px solid var(--line)}
+#msgs{overflow-y:auto;padding:12px 20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#msgs .m{line-height:1.45;overflow-wrap:anywhere}
 #msgs .m b{margin-right:6px}
-#msgs .m b.h::after{content:" 👑";font-size:12px}
-#msgs .m.mine{align-self:flex-end;background:var(--me);border-radius:12px 12px 2px 12px;padding:6px 10px;max-width:85%}
+#msgs .m b.h::after{content:" 👑";font-size:11px}
+#msgs .m.mine{align-self:flex-end;background:var(--soft);border-radius:12px 12px 2px 12px;padding:5px 10px;max-width:85%}
 #msgs .m.mine b{display:none}
 #msgs .sys{color:var(--dim);font-size:12px;text-align:center}
 #msgs time{color:var(--dim);font-size:11px;margin-left:6px}
-#chatForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-#chatForm input{flex:1}
+#chatForm{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+#chatForm input{flex:1;min-height:38px}
+#chatForm button{min-height:38px}
 </style>
-<aside id="chat">
-  <div id="users"></div>
-  <div id="msgs" aria-live="polite"></div>
-  <form id="chatForm"><input id="chatIn" maxlength="300" placeholder="메시지 보내기" autocomplete="off"><button class="red" type="submit">전송</button></form>
-</aside>
-</main>
+<section class="card" id="chatCard">
+  <h4>채팅</h4>
+  <div id="msgs" class="thin" aria-live="polite"></div>
+  <form id="chatForm"><input id="chatIn" maxlength="300" placeholder="메시지 보내기" autocomplete="off"><button class="acc" type="submit">전송</button></form>
+</section>
+</div>
+</div>
 </div>
 
 <style>
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 </style>
 <div id="toast" role="status"></div>
@@ -170,7 +217,7 @@ $('roomIn').value = params.get('room') || '';
 $('nameIn').value = store.get('ymr:name') || '';
 (params.get('room') ? $('nameIn') : $('roomIn')).focus();
 
-let socket, mySid, roomId, isHost = false, state = null, stateAt = 0;
+let socket, mySid, roomId, isHost = false, state = null, stateAt = 0, skew = 0;
 
 $('joinForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -190,14 +237,14 @@ function connect(name, room) {
       if (res.hostToken) store.set('ymr:host:' + roomId, res.hostToken);
       history.replaceState(null, '', '?room=' + encodeURIComponent(roomId));
       $('roomName').textContent = roomId;
-      $('join').classList.add('hidden'); $('app').classList.remove('hidden');
+      $('join').classList.add('hidden'); $('app').classList.remove('hidden'); $('copyLink').classList.remove('hidden');
       $('msgs').textContent = '';
       res.chat.forEach(addMsg);
       loadYT();
     });
   };
   socket.on('connect', join);
-  socket.on('state', (s) => { state = s; stateAt = Date.now(); render(); syncPlayer(); });
+  socket.on('state', (s) => { state = s; stateAt = Date.now(); skew = s.now - stateAt; render(); syncPlayer(); });
   socket.on('chat', addMsg);
   socket.on('toast', toast);
   socket.on('hostToken', (t) => { store.set('ymr:host:' + roomId, t); if (t) toast('방장이 됐어요'); });
@@ -217,14 +264,17 @@ function render() {
   $('guestNote').classList.toggle('hidden', isHost);
   $('seek').disabled = !isHost;
   $('listenerCount').textContent = `${state.users.length}명 듣는 중`;
+  $('userCount').textContent = `${state.users.length}명`;
 
   const c = state.current;
   $('empty').classList.toggle('hidden', !!c);
   $('nowTitle').textContent = c ? c.item.title : '—';
-  $('nowMeta').textContent = c ? [c.item.author, `${c.item.by} 님 신청`].filter(Boolean).join(' · ') : '';
+  $('nowMeta').textContent = c ? `신청 · ${c.item.by}` : '';
   $('playBtn').textContent = c && !c.paused ? '⏸' : '▶';
   $('prevBtn').disabled = !state.hasPrev;
   $('skipBtn').disabled = !c && !state.queue.length;
+
+  renderVote();
 
   $('users').innerHTML = state.users.map((u) => {
     const host = u.sid === state.hostSid, mine = u.sid === mySid;
@@ -232,20 +282,35 @@ function render() {
     return `<span class="${host ? 'host' : ''}">${esc(u.name)}${mine ? ' (나)' : ''}${give}</span>`;
   }).join('');
 
-  $('qCount').textContent = state.queue.length ? `· ${state.queue.length}곡` : '';
-  $('qEmpty').classList.toggle('hidden', state.queue.length > 0);
+  $('qCount').textContent = `대기 ${state.queue.length}곡`;
+  $('qEmpty').classList.toggle('hidden', !!c || state.queue.length > 0);
   const last = state.queue.length - 1;
-  $('queue').innerHTML = state.queue.map((q, i) => `
-    <li data-id="${esc(q.id)}" data-i="${i}" ${isHost ? 'draggable="true"' : ''}>
+  const curRow = c ? `<li class="cur"><span class="n">▶</span><span class="t">${esc(c.item.title)}</span><span class="by">${esc(c.item.by)}</span></li>` : '';
+  $('queue').innerHTML = curRow + state.queue.map((q, i) => `
+    <li data-id="${esc(q.id)}" data-i="${i}" ${isHost ? 'draggable="true"' : ''} title="${esc(q.title)}">
       <span class="n">${i + 1}</span>
-      <img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg">
-      <div class="t"><b>${esc(q.title)}</b><span>${esc(q.by)} 님 신청</span></div>
-      ${isHost ? `<div class="acts">
+      <span class="t">${esc(q.title)}</span>
+      <span class="by">${esc(q.by)}</span>
+      ${isHost ? `<span class="acts">
         <button data-a="up" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button>
         <button data-a="down" ${i === last ? 'disabled' : ''} aria-label="아래로">↓</button>
         <button data-a="now" title="지금 재생" aria-label="지금 재생">▶</button>
-        <button data-a="del" title="삭제" aria-label="삭제">✕</button></div>` : ''}
+        <button data-a="del" title="삭제" aria-label="삭제">✕</button></span>` : ''}
     </li>`).join('');
+}
+
+function renderVote() {
+  const v = state?.vote, b = $('voteBtn');
+  if (!v) return;
+  const has = !!state.current, mine = v.voters.includes(mySid);
+  const wait = Math.ceil((v.cooldownUntil - Date.now() - skew) / 1000);
+  b.classList.toggle('on', mine);
+  $('voteBar').classList.toggle('hidden', !v.active);
+  $('voteBar').firstElementChild.style.width = Math.min(100, v.voters.length / v.need * 100) + '%';
+  if (!has) { b.disabled = true; b.textContent = '⏭ 다음 곡 투표'; return; }
+  if (v.active) { b.disabled = false; b.textContent = `${mine ? '✓ 찬성함' : '⏭ 다음 곡 투표'} ${v.voters.length}/${v.need}`; }
+  else if (wait > 0) { b.disabled = true; b.textContent = `⏭ 투표 ${fmt(wait)} 후 가능`; }
+  else { b.disabled = false; b.textContent = `⏭ 다음 곡 투표 0/${v.need}`; }
 }
 
 function addMsg(m) {
@@ -285,6 +350,7 @@ $('addForm').addEventListener('submit', (e) => {
 });
 $('playBtn').onclick = () => socket.emit(state?.current && !state.current.paused ? 'pause' : 'play');
 $('skipBtn').onclick = () => socket.emit('skip');
+$('voteBtn').onclick = () => socket.emit('voteSkip');
 $('prevBtn').onclick = () => socket.emit('prev');
 $('shuffleBtn').onclick = () => socket.emit('shuffle');
 $('clearBtn').onclick = () => {
@@ -314,7 +380,7 @@ $('users').addEventListener('click', (e) => {
 $('queue').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-a]');
   if (!b) return;
-  const li = b.closest('li'), id = li.dataset.id, i = Number(li.dataset.i);
+  const li = b.closest('li[data-id]'); if (!li) return; const id = li.dataset.id, i = Number(li.dataset.i);
   ({ up: () => socket.emit('move', { id, to: i - 1 }),
      down: () => socket.emit('move', { id, to: i + 1 }),
      now: () => socket.emit('playNow', id),
@@ -322,12 +388,12 @@ $('queue').addEventListener('click', (e) => {
 });
 // 대기열: 드래그(방장, 데스크톱)
 let dragId = null;
-$('queue').addEventListener('dragstart', (e) => { const li = e.target.closest('li'); dragId = li.dataset.id; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+$('queue').addEventListener('dragstart', (e) => { const li = e.target.closest('li[data-id]'); if (!li) return; dragId = li.dataset.id; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
 $('queue').addEventListener('dragend', (e) => { e.target.closest('li')?.classList.remove('drag'); });
-$('queue').addEventListener('dragover', (e) => { if (!dragId) return; e.preventDefault(); document.querySelectorAll('#queue .over').forEach((x) => x.classList.remove('over')); e.target.closest('li')?.classList.add('over'); });
+$('queue').addEventListener('dragover', (e) => { if (!dragId) return; e.preventDefault(); document.querySelectorAll('#queue .over').forEach((x) => x.classList.remove('over')); e.target.closest('li[data-id]')?.classList.add('over'); });
 $('queue').addEventListener('drop', (e) => {
   e.preventDefault();
-  const li = e.target.closest('li');
+  const li = e.target.closest('li[data-id]');
   document.querySelectorAll('#queue .over').forEach((x) => x.classList.remove('over'));
   if (li && dragId && li.dataset.id !== dragId) socket.emit('move', { id: dragId, to: Number(li.dataset.i) });
   dragId = null;
@@ -384,8 +450,9 @@ function syncPlayer() {
 }
 
 // 주기적으로 서버 시계와 맞추고, 자동재생이 막혔으면 탭 버튼 표시
-setInterval(() => { if (socket?.connected && roomId) socket.emit('sync', (s) => { state = s; stateAt = Date.now(); render(); syncPlayer(); }); }, 5000);
+setInterval(() => { if (socket?.connected && roomId) socket.emit('sync', (s) => { state = s; stateAt = Date.now(); skew = s.now - stateAt; render(); syncPlayer(); }); }, 5000);
 setInterval(() => {
+  renderVote();
   if (!ready || !state?.current) return;
   const pos = state.current.paused ? expectedPos() : player.getCurrentTime?.() || expectedPos();
   const dur = player.getDuration?.() || 0;
