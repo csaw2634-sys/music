@@ -83,7 +83,11 @@ input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 1
 #nowMeta{margin:0;color:var(--acc);font-size:13px}
 #voteBtn{background:#2c2724;color:#f4efe9;border:1px solid #3d3632}
 #voteBtn.on{background:var(--acc);border-color:var(--acc)}
-#voteBar{height:3px;background:#3d3632;border-radius:3px;overflow:hidden;margin:12px 6px 0}
+#voteBar{height:5px;background:#3d3632;border-radius:3px;overflow:hidden;margin:12px 6px 0}
+#voteInfo{color:#a39a91;font-size:12px;padding:6px 6px 0}
+#myCount{margin-left:auto;color:var(--dim);font-size:12px;font-weight:500}
+#myCount.full{color:var(--acc);font-weight:700}
+#queue .me{color:var(--acc)}
 #voteBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 #bar{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;color:#a39a91;font-size:12px;padding:12px 6px 0}
 #seek{flex:1;accent-color:var(--acc);min-height:22px}
@@ -103,7 +107,8 @@ input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 1
     <div id="now"><div class="lbl">지금 재생 중</div><h2 id="nowTitle">—</h2><p id="nowMeta"></p></div>
     <button id="voteBtn" disabled>⏭ 다음 곡 투표</button>
   </div>
-  <div id="voteBar" class="hidden" aria-hidden="true"><i></i></div>
+  <div id="voteBar" aria-hidden="true"><i></i></div>
+  <div id="voteInfo"></div>
   <div id="bar"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="100" step="1" value="0" disabled aria-label="재생 위치"><span id="tDur">0:00</span></div>
   <div id="controls">
     <button class="hostOnly" id="prevBtn" title="이전 곡" aria-label="이전 곡">⏮</button>
@@ -121,7 +126,7 @@ input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 1
 #addForm button{background:#e6dbce;color:#5b4f46}
 </style>
 <section class="card" id="reqCard">
-  <h4>곡 신청</h4>
+  <h4>곡 신청<span id="myCount"></span></h4>
   <form id="addForm">
     <input id="urlIn" placeholder="유튜브 링크 붙여넣기" required>
     <button type="submit">신청하기</button>
@@ -217,7 +222,9 @@ $('roomIn').value = params.get('room') || '';
 $('nameIn').value = store.get('ymr:name') || '';
 (params.get('room') ? $('nameIn') : $('roomIn')).focus();
 
-let socket, mySid, roomId, isHost = false, state = null, stateAt = 0, skew = 0;
+let socket, mySid, myTag, roomId, isHost = false, state = null, stateAt = 0, skew = 0;
+let clientId = store.get('ymr:cid');
+if (!clientId) { clientId = (crypto.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2))).replace(/[^\w-]/g, ''); store.set('ymr:cid', clientId); }
 
 $('joinForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -232,8 +239,8 @@ function connect(name, room) {
   socket = io();
   const join = () => {
     const key = 'ymr:host:' + room.toLowerCase();
-    socket.emit('join', { room, name, hostToken: store.get(key) }, (res) => {
-      mySid = res.sid; roomId = res.room;
+    socket.emit('join', { room, name, hostToken: store.get(key), clientId }, (res) => {
+      mySid = res.sid; roomId = res.room; myTag = res.myTag;
       if (res.hostToken) store.set('ymr:host:' + roomId, res.hostToken);
       history.replaceState(null, '', '?room=' + encodeURIComponent(roomId));
       $('roomName').textContent = roomId;
@@ -283,6 +290,9 @@ function render() {
   }).join('');
 
   $('qCount').textContent = `대기 ${state.queue.length}곡`;
+  const mineN = state.queue.filter((q) => q.ot === myTag).length + (c && c.item.ot === myTag ? 1 : 0);
+  $('myCount').textContent = `내 신청 ${mineN}/${state.maxPerUser}곡 (재생 중 포함)`;
+  $('myCount').classList.toggle('full', mineN >= state.maxPerUser);
   $('qEmpty').classList.toggle('hidden', !!c || state.queue.length > 0);
   const last = state.queue.length - 1;
   const curRow = c ? `<li class="cur"><span class="n">▶</span><span class="t">${esc(c.item.title)}</span><span class="by">${esc(c.item.by)}</span></li>` : '';
@@ -290,7 +300,7 @@ function render() {
     <li data-id="${esc(q.id)}" data-i="${i}" ${isHost ? 'draggable="true"' : ''} title="${esc(q.title)}">
       <span class="n">${i + 1}</span>
       <span class="t">${esc(q.title)}</span>
-      <span class="by">${esc(q.by)}</span>
+      <span class="by${q.ot === myTag ? ' me' : ''}">${esc(q.by)}${q.ot === myTag ? ' (나)' : ''}</span>
       ${isHost ? `<span class="acts">
         <button data-a="up" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button>
         <button data-a="down" ${i === last ? 'disabled' : ''} aria-label="아래로">↓</button>
@@ -299,18 +309,22 @@ function render() {
     </li>`).join('');
 }
 
+// 투표 라인은 항상 보이고, 투표로 곡이 넘어간 직후에만 쿨타임으로 잠김
 function renderVote() {
   const v = state?.vote, b = $('voteBtn');
   if (!v) return;
-  const has = !!state.current, mine = v.voters.includes(mySid);
+  const has = !!state.current, mine = v.voters.includes(mySid), n = v.voters.length;
   const wait = Math.ceil((v.cooldownUntil - Date.now() - skew) / 1000);
   b.classList.toggle('on', mine);
-  $('voteBar').classList.toggle('hidden', !v.active);
-  $('voteBar').firstElementChild.style.width = Math.min(100, v.voters.length / v.need * 100) + '%';
-  if (!has) { b.disabled = true; b.textContent = '⏭ 다음 곡 투표'; return; }
-  if (v.active) { b.disabled = false; b.textContent = `${mine ? '✓ 찬성함' : '⏭ 다음 곡 투표'} ${v.voters.length}/${v.need}`; }
-  else if (wait > 0) { b.disabled = true; b.textContent = `⏭ 투표 ${fmt(wait)} 후 가능`; }
-  else { b.disabled = false; b.textContent = `⏭ 다음 곡 투표 0/${v.need}`; }
+  $('voteBar').firstElementChild.style.width = Math.min(100, n / v.need * 100) + '%';
+  if (!has) { b.disabled = true; b.textContent = '⏭ 다음 곡 투표'; $('voteInfo').textContent = '재생 중인 곡이 없어요'; return; }
+  if (wait > 0) {
+    b.disabled = true; b.textContent = `⏭ 투표 ${fmt(wait)} 후 가능`;
+    $('voteInfo').textContent = `방금 투표로 곡이 넘어가서 ${fmt(wait)} 동안 투표를 쉬어요`;
+  } else {
+    b.disabled = false; b.textContent = `${mine ? '✓ 찬성함' : '⏭ 다음 곡 투표'} ${n}/${v.need}`;
+    $('voteInfo').textContent = `스킵 투표 ${n}/${v.need} · 과반이 찬성하면 다음 곡으로 넘어가요${mine ? ' · 다시 누르면 취소' : ''}`;
+  }
 }
 
 function addMsg(m) {
