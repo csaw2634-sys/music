@@ -234,6 +234,16 @@ io.on('connection', (socket) => {
     broadcast(r);
   });
 
+  // 누구나: 내가 신청한 대기열 곡 삭제 (재생 중인 곡은 투표/방장으로만 넘김)
+  socket.on('removeMine', (id) => {
+    if (!r) return;
+    const i = r.queue.findIndex((q) => q.id === id && q.owner === me.cid);
+    if (i < 0) return socket.emit('toast', '내가 신청한 대기 곡만 삭제할 수 있어요');
+    const [item] = r.queue.splice(i, 1);
+    sys(r, `${me.name} 님이 「${item.title}」 신청을 취소했어요`);
+    broadcast(r);
+  });
+
   socket.on('play', hostOnly(() => {
     const c = r.current;
     if (!c) { if (r.queue.length) startItem(r, r.queue.shift()); return; }

@@ -305,7 +305,8 @@ function render() {
         <button data-a="up" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button>
         <button data-a="down" ${i === last ? 'disabled' : ''} aria-label="아래로">↓</button>
         <button data-a="now" title="지금 재생" aria-label="지금 재생">▶</button>
-        <button data-a="del" title="삭제" aria-label="삭제">✕</button></span>` : ''}
+        <button data-a="del" title="삭제" aria-label="삭제">✕</button></span>`
+        : q.ot === myTag ? `<span class="acts"><button data-a="mine" title="내 신청 취소" aria-label="내 신청 취소">✕</button></span>` : ''}
     </li>`).join('');
 }
 
@@ -398,7 +399,8 @@ $('queue').addEventListener('click', (e) => {
   ({ up: () => socket.emit('move', { id, to: i - 1 }),
      down: () => socket.emit('move', { id, to: i + 1 }),
      now: () => socket.emit('playNow', id),
-     del: () => socket.emit('remove', id) })[b.dataset.a]();
+     del: () => socket.emit('remove', id),
+     mine: () => socket.emit('removeMine', id) })[b.dataset.a]();
 });
 // 대기열: 드래그(방장, 데스크톱)
 let dragId = null;
