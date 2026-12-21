@@ -96,12 +96,19 @@ input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 1
 #controls #playBtn{background:var(--acc)}
 #guestNote{color:#a39a91;font-size:12px}
 #vol{width:110px;accent-color:#f4efe9;margin-left:auto}
+#screen:fullscreen{border-radius:0;aspect-ratio:auto;width:100%;height:100%}
+#screen:-webkit-full-screen{border-radius:0;aspect-ratio:auto;width:100%;height:100%}
+#screen.pseudoFs{position:fixed;inset:0;z-index:1000;border-radius:0;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh}
+body.noScroll{overflow:hidden}
+#fsExit{position:absolute;top:12px;right:12px;z-index:2;display:none;background:#000a;color:#fff;border:1px solid #fff4;min-height:40px;padding:0 14px}
+#screen:fullscreen #fsExit,#screen:-webkit-full-screen #fsExit,#screen.pseudoFs #fsExit{display:block}
 </style>
 <section id="stage">
   <div id="screen">
     <div id="player"></div>
     <div id="empty">아직 재생 중인 곡이 없어요.<br>아래 곡 신청에 유튜브 링크를 붙여넣어 보세요.</div>
     <div id="tap" class="hidden"><button class="acc" id="tapBtn">▶ 눌러서 같이 듣기</button></div>
+    <button id="fsExit" aria-label="전체화면 나가기">✕ 나가기</button>
   </div>
   <div id="nowRow">
     <div id="now"><div class="lbl">지금 재생 중</div><h2 id="nowTitle">—</h2><p id="nowMeta"></p></div>
@@ -116,6 +123,7 @@ input{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 1
     <button class="hostOnly" id="skipBtn" title="다음 곡" aria-label="다음 곡">⏭</button>
     <span id="guestNote" class="hidden">재생·순서는 방장이 조정해요</span>
     <input id="vol" type="range" min="0" max="100" value="80" aria-label="내 볼륨">
+    <button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button>
   </div>
 </section>
 
@@ -478,6 +486,28 @@ setInterval(() => {
   const stuck = !state.current.paused && (ps === YT.PlayerState.UNSTARTED || ps === YT.PlayerState.CUED || ps === YT.PlayerState.PAUSED);
   $('tap').classList.toggle('hidden', !stuck);
 }, 1000);
+// 전체화면: 지원하면 진짜 전체화면, 아이폰처럼 안 되면 화면 꽉 채우기
+const scr = $('screen');
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const isFs = () => fsEl() === scr || scr.classList.contains('pseudoFs');
+function setPseudo(on) { scr.classList.toggle('pseudoFs', on); document.body.classList.toggle('noScroll', on); }
+function enterFs() {
+  const req = scr.requestFullscreen || scr.webkitRequestFullscreen;
+  if (!req || document.fullscreenEnabled === false) return setPseudo(true);
+  try {
+    const p = req.call(scr);
+    p?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => setPseudo(true));
+  } catch { setPseudo(true); }
+}
+function exitFs() {
+  if (scr.classList.contains('pseudoFs')) return setPseudo(false);
+  (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+}
+const toggleFs = () => (isFs() ? exitFs() : enterFs());
+$('fsBtn').onclick = toggleFs;
+$('fsExit').onclick = exitFs;
+scr.addEventListener('dblclick', (e) => { if (!e.target.closest('button')) toggleFs(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scr.classList.contains('pseudoFs')) setPseudo(false); });
 $('tapBtn').onclick = () => { player.playVideo(); player.seekTo(expectedPos(), true); };
 }
 </script>
